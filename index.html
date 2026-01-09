@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Pragia - Book a ride. No account needed.</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        :root {
+            --primary: #00B894;
+            --primary-dark: #00A085;
+            --secondary: #2D3436;
+            --accent: #FD79A8;
+            --light: #F8F9FA;
+            --gray: #636E72;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        }
+        
+        html {
+            overflow-x: hidden;
+            touch-action: manipulation;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            width: 100%;
+            box-sizing: border-box;
+            touch-action: manipulation;
+        }
+        
+        .mobile-container {
+            max-width: 480px;
+            margin: 0 auto;
+            box-shadow: var(--shadow);
+            border-radius: 0;
+            overflow: hidden;
+            overflow-x: hidden;
+            background: white;
+            position: relative;
+            min-height: 100vh;
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        
+        @media (min-width: 768px) {
+            .mobile-container {
+                margin: 2rem auto;
+                min-height: 90vh;
+                max-height: 90vh;
+                max-width: 720px;
+                overflow: visible;
+                border-radius: 24px;
+            }
+
+            .phone-input-container {
+                max-width: 500px;
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .country-select {
+                flex: 0 0 110px;
+                padding: 1rem 0.8rem;
+            }
+
+            .phone-input {
+                padding: 1rem;
+                font-size: 16px;
+            }
+
+            .btn-primary {
+                max-width: 500px;
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            /* Rides screen overflow fix */
+            #rides-list {
+                max-height: calc(100% - 300px);
+                overflow-y: auto;
+            }
+        }
+        
+        .screen {
+            display: none;
+            padding: 1.2rem;
+            height: 100%;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        @media (max-width: 480px) {
+            .screen {
+                padding: 1rem;
+            }
+        }
+        
+        /* ensure active screens are always visible (desktop and mobile) */
+        .screen.active {
+            display: flex !important;
+        }
+        
+        /* Animated Keke CSS */
+        .keke-container {
+            width: 100%;
+            height: 220px;
+            position: relative;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+        
+        .road {
+            position: absolute;
+            bottom: 40px;
+            width: 200%;
+            height: 8px;
+            background: #636E72;
+            animation: roadMove 4s linear infinite;
+        }
+        
+        .road-line {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: repeating-linear-gradient(
+                to right,
+                #F8F9FA 0px,
+                #F8F9FA 20px,
+                transparent 20px,
+                transparent 40px
+            );
+            transform: translateY(-50%);
+        }
+        
+        @keyframes roadMove {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        
+        .keke {
+            position: absolute;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 160px;
+            height: 100px;
+            animation: kekeBounce 2s ease-in-out infinite;
+        }
+        
+        @keyframes kekeBounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-5px); }
+        }
+        
+        .keke-body {
+            width: 100%;
+            height: 70px;
+            background: #FFD32D;
+            border-radius: 10px 10px 4px 4px;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .keke-roof {
+            width: 80%;
+            height: 40px;
+            background: #FFD32D;
+            position: absolute;
+            top: -30px;
+            left: 10%;
+            border-radius: 10px 10px 0 0;
+            box-shadow: 0 -3px 5px rgba(0,0,0,0.05);
+        }
+        
+        .keke-window {
+            width: 30px;
+            height: 20px;
+            background: #74B9FF;
+            border-radius: 3px;
+            position: absolute;
+            top: 10px;
+        }
+        
+        .window-left {
+            left: 15px;
+        }
+        
+        .window-right {
+            right: 15px;
+        }
+        
+        .keke-door {
+            width: 2px;
+            height: 40px;
+            background: #E17055;
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .keke-driver {
+            width: 20px;
+            height: 20px;
+            background: #E17055;
+            border-radius: 50%;
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2;
+        }
+        
+        .keke-driver::after {
+            content: '';
+            position: absolute;
+            width: 30px;
+            height: 12px;
+            background: #00B894;
+            border-radius: 10px 10px 0 0;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .wheel {
+            width: 30px;
+            height: 30px;
+            background: #2D3436;
+            border-radius: 50%;
+            position: absolute;
+            bottom: -15px;
+            animation: wheelSpin 1s linear infinite;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .wheel::before {
+            content: '';
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #636E72;
+        }
+        
+        .wheel::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 3px;
+            background: #636E72;
+        }
+        
+        .front-wheel {
+            right: 20px;
+        }
+        
+        .back-wheel {
+            left: 20px;
+        }
+        
+        @keyframes wheelSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .cloud {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.8);
+            opacity: 0.8;
+        }
+        
+        .cloud-1 {
+            width: 40px;
+            height: 20px;
+            top: 20px;
+            left: 10%;
+            animation: cloudMove 25s linear infinite;
+        }
+        
+        .cloud-2 {
+            width: 60px;
+            height: 30px;
+            top: 50px;
+            left: 30%;
+            animation: cloudMove 30s linear infinite;
+            animation-delay: 5s;
+        }
+        
+        .cloud-3 {
+            width: 50px;
+            height: 25px;
+            top: 30px;
+            left: 60%;
+            animation: cloudMove 35s linear infinite;
+            animation-delay: 10s;
+        }
+        
+        @keyframes cloudMove {
+            0% { transform: translateX(100px); opacity: 0; }
+            10% { opacity: 0.8; }
+            90% { opacity: 0.8; }
+            100% { transform: translateX(-300px); opacity: 0; }
+        }
+        
+        /* Ride Card Animation */
+        .ride-card {
+            transition: all 0.3s ease;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .ride-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Loading Animation */
+        .loading-dots {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+        }
+        
+        .loading-dots div {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--primary);
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        
+        .loading-dots div:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .loading-dots div:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.7; }
+        }
+
+        /* Responsive tweaks for small screens */
+        @media (max-width: 480px) {
+            .country-select { flex: 0 0 84px; padding: 0.75rem; }
+            .phone-input { padding: 0.75rem; }
+            .keke-container { height: 180px; }
+            .keke { width: 140px; }
+            .phone-input-container { max-width: none; }
+            .btn-primary { max-width: none; }
+        }
+        
+        /* Progress Steps */
+        .step-container {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin: 2rem 0;
+        }
+        
+        .step-container::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #E0E0E0;
+            transform: translateY(-50%);
+            z-index: 1;
+        }
+        
+        .step {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: white;
+            border: 2px solid #E0E0E0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: #BDBDBD;
+            position: relative;
+            z-index: 2;
+            transition: all 0.3s ease;
+        }
+        
+        .step.active {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: white;
+        }
+        
+        .step.completed {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: white;
+        }
+        
+        .step.completed::after {
+            content: '✓';
+            font-size: 16px;
+        }
+        
+        /* Custom Button Styles */
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            padding: 1rem;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 184, 148, 0.3);
+        }
+        
+        .btn-secondary {
+            background: white;
+            color: var(--primary);
+            padding: 1rem;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            border: 2px solid var(--primary);
+            cursor: pointer;
+            width: 100%;
+        }
+        
+        .btn-secondary:hover {
+            background: #F0FFF9;
+            transform: translateY(-2px);
+        }
+        
+        /* Phone Input Styling */
+        .phone-input-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+            align-items: center;
+            flex-wrap: nowrap;
+        }
+
+        .country-select {
+            flex: 0 0 100px;
+            padding: 0.9rem 0.8rem;
+            border: 2px solid #E0E0E0;
+            border-radius: 12px;
+            font-weight: 500;
+            background: white;
+            cursor: pointer;
+            order: 0;
+            min-width: 72px;
+        }
+
+        .phone-input {
+            flex: 1 1 auto;
+            min-width: 0;
+            padding: 0.9rem 0.9rem;
+            border: 2px solid #E0E0E0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            order: 1;
+        }
+        
+        .phone-input:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(0, 184, 148, 0.1);
+        }
+        
+        /* Rider Avatar */
+        .rider-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), #81ECEC);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 1.5rem;
+        }
+        
+        /* Price Tag */
+        .price-tag {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+        
+        /* Screen transitions */
+        .screen-transition {
+            animation: slideIn 0.4s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center">
+    <div class="mobile-container">
+        <!-- Progress Steps -->
+        <div class="px-6 pt-6">
+            <div class="step-container">
+                <div id="step1" class="step completed">1</div>
+                <div id="step2" class="step">2</div>
+                <div id="step3" class="step">3</div>
+                <div id="step4" class="step">4</div>
+                <div id="step5" class="step">5</div>
+            </div>
+        </div>
+        
+        <!-- Welcome Screen -->
+        <div id="welcome-screen" class="screen active p-6">
+            <div class="flex flex-col items-center text-center flex-1">
+                <div class="mb-8">
+                    <h1 class="text-4xl font-bold text-gray-800 mb-2">PRAGIA</h1>
+                    <p class="text-gray-500 text-lg">Book a ride. No account needed.</p>
+                </div>
+                
+                <!-- Animated Keke Scene -->
+                <div class="keke-container">
+                    <div class="cloud cloud-1"></div>
+                    <div class="cloud cloud-2"></div>
+                    <div class="cloud cloud-3"></div>
+                    
+                    <div class="keke">
+                        <div class="keke-body">
+                            <div class="keke-roof"></div>
+                            <div class="keke-window window-left"></div>
+                            <div class="keke-window window-right"></div>
+                            <div class="keke-door"></div>
+                            <div class="keke-driver"></div>
+                            <div class="wheel front-wheel"></div>
+                            <div class="wheel back-wheel"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="road">
+                        <div class="road-line"></div>
+                    </div>
+                </div>
+                
+                <div class="mt-8 mb-10">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4">Ready to ride?</h2>
+                    <p class="text-gray-600 mb-6">Enter your phone number to find available rides near you. No registration required.</p>
+                </div>
+                
+                <div class="w-full mb-6">
+                    <label class="block text-gray-700 text-sm font-medium mb-2">Phone Number</label>
+                    <div class="phone-input-container">
+                        <select id="country-select" class="country-select">
+                            <!-- Options will be added by JavaScript -->
+                        </select>
+                        <input type="tel" id="phone-input" class="phone-input" placeholder="Enter your number">
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">We'll share this with your rider for contact</p>
+                </div>
+                
+                <button id="find-rides-btn" disabled class="btn-primary mt-auto">
+                    <span>Find Available Rides</span>
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+                
+                <p class="text-center text-gray-500 text-sm mt-6">No password. No registration. Just rides.</p>
+                
+                <div class="text-center mt-4 pt-4 border-t border-gray-200">
+                    <p class="text-xs text-gray-500 mb-2">Are you a driver?</p>
+                    <a href="rider.html" class="text-primary font-medium text-sm hover:underline">
+                        <i class="fas fa-motorcycle mr-1"></i>
+                        Switch to Rider App
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Location Permission Screen -->
+        <div id="location-screen" class="screen p-6">
+            <div class="flex flex-col items-center text-center flex-1">
+                <div class="w-24 h-24 rounded-full bg-gradient-to-br from-green-100 to-green-50 flex items-center justify-center mb-6">
+                    <i class="fas fa-map-marker-alt text-4xl text-green-500"></i>
+                </div>
+                
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Find Rides Near You</h2>
+                
+                <p class="text-gray-600 mb-8">Allow location access to see available Pragia riders in your area for faster pickup and accurate pricing.</p>
+                
+                <div class="bg-green-50 p-5 rounded-xl w-full mb-8">
+                    <div class="flex items-start mb-4">
+                        <i class="fas fa-check-circle text-green-500 mt-1 mr-3"></i>
+                        <div class="text-left">
+                            <h4 class="font-medium text-gray-800">See nearby riders</h4>
+                            <p class="text-sm text-gray-600">Find available Pragia riders in real-time</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start mb-4">
+                        <i class="fas fa-check-circle text-green-500 mt-1 mr-3"></i>
+                        <div class="text-left">
+                            <h4 class="font-medium text-gray-800">Accurate pricing</h4>
+                            <p class="text-sm text-gray-600">Get fare estimates based on your location</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start">
+                        <i class="fas fa-check-circle text-green-500 mt-1 mr-3"></i>
+                        <div class="text-left">
+                            <h4 class="font-medium text-gray-800">Faster pickups</h4>
+                            <p class="text-sm text-gray-600">Riders can find you quickly</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="w-full mt-auto">
+                    <p class="text-sm font-medium text-gray-700 mb-4">PRAGIA wants to use your location</p>
+                    <button id="allow-location-btn" class="btn-primary mb-3">
+                        <span>Allow Location Access</span>
+                        <i class="fas fa-location-arrow"></i>
+                    </button>
+                    <button id="not-now-btn" class="btn-secondary">
+                        <span>Not Now</span>
+                    </button>
+                </div>
+                
+                <p class="text-xs text-gray-500 text-center mt-6">Your location is only used to find riders. We don't track you.</p>
+            </div>
+        </div>
+        
+        <!-- Available Rides Screen -->
+        <div id="rides-screen" class="screen p-6">
+            <div class="flex items-center mb-6">
+                <button id="back-to-location" class="p-2 rounded-full hover:bg-gray-100 mr-3">
+                    <i class="fas fa-chevron-left text-gray-700"></i>
+                </button>
+                <h2 class="text-2xl font-bold text-gray-800">Available Rides</h2>
+                <div class="ml-auto flex items-center bg-green-50 text-green-700 px-3 py-1 rounded-full text-sm">
+                    <span class="w-2 h-2 rounded-full bg-green-500 mr-2"></span>
+                    <span>5 Riders Nearby</span>
+                </div>
+            </div>
+            
+            <div class="flex items-center mb-6 p-4 bg-blue-50 rounded-xl">
+                <i class="fas fa-map-marker-alt text-blue-500 mr-3 text-lg"></i>
+                <div>
+                    <p class="text-sm text-gray-600">Current Location</p>
+                    <p class="font-medium text-gray-800">Your current area</p>
+                </div>
+                <button class="ml-auto text-blue-500">
+                    <i class="fas fa-edit"></i>
+                </button>
+            </div>
+            
+            <div class="mb-4">
+                <h3 class="font-medium text-gray-700 mb-2">Select a rider:</h3>
+                <p class="text-sm text-gray-500">Prices are fixed. Tap a rider to see details.</p>
+            </div>
+            
+            <div id="rides-list" class="flex-1 overflow-y-auto pr-2">
+                <!-- Rides will be populated by JavaScript -->
+            </div>
+            
+            <div id="no-rides" class="hidden flex-1 flex flex-col items-center justify-center text-center py-10">
+                <div class="w-24 h-24 rounded-full bg-gray-100 flex items-center justify-center mb-6">
+                    <i class="fas fa-frown text-4xl text-gray-400"></i>
+                </div>
+                <h3 class="text-xl font-medium text-gray-700 mb-2">No riders available</h3>
+                <p class="text-gray-500 mb-6">Try again in a few minutes or check another area</p>
+                <button id="refresh-rides" class="btn-primary w-auto px-8">
+                    <i class="fas fa-redo mr-2"></i>
+                    <span>Refresh Rides</span>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Rider Details Screen -->
+        <div id="rider-details-screen" class="screen p-6">
+            <div class="flex items-center mb-6">
+                <button id="back-to-rides" class="p-2 rounded-full hover:bg-gray-100 mr-3">
+                    <i class="fas fa-chevron-left text-gray-700"></i>
+                </button>
+                <h2 class="text-2xl font-bold text-gray-800">Rider Details</h2>
+            </div>
+            
+            <div id="rider-details-content" class="flex-1 overflow-y-auto">
+                <!-- Content will be populated by JavaScript -->
+            </div>
+        </div>
+        
+        <!-- Waiting Screen -->
+        <div id="waiting-screen" class="screen p-6">
+            <div class="flex flex-col items-center text-center flex-1">
+                <div class="w-24 h-24 border-4 border-green-200 border-t-green-500 rounded-full animate-spin mb-8"></div>
+                
+                <h2 class="text-2xl font-bold text-gray-800 mb-2">Connecting you with rider...</h2>
+                <p class="text-gray-600 mb-8">Please wait while we connect you with your selected rider.</p>
+                
+                <div id="rider-waiting-info" class="bg-gray-50 p-5 rounded-xl w-full mb-8">
+                    <!-- Content will be populated by JavaScript -->
+                </div>
+                
+                <div class="text-left w-full bg-blue-50 p-5 rounded-xl mb-8">
+                    <h4 class="font-medium text-gray-800 mb-3 flex items-center">
+                        <i class="fas fa-info-circle text-blue-500 mr-2"></i>
+                        What to expect next:
+                    </h4>
+                    
+                    <div class="flex items-start mb-3">
+                        <i class="fas fa-mobile-alt text-gray-500 mt-1 mr-3"></i>
+                        <div>
+                            <p class="font-medium text-gray-800">Keep your phone nearby</p>
+                            <p class="text-sm text-gray-600">The rider will call you shortly</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start mb-3">
+                        <i class="fas fa-phone-volume text-gray-500 mt-1 mr-3"></i>
+                        <div>
+                            <p class="font-medium text-gray-800">Answer unknown numbers</p>
+                            <p class="text-sm text-gray-600">The call may come from a different number</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start">
+                        <i class="fas fa-user text-gray-500 mt-1 mr-3"></i>
+                        <div>
+                            <p class="font-medium text-gray-800">Rider will contact:</p>
+                            <p id="user-phone-display" class="text-green-600 font-semibold">+234 801 234 5678</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="loading-dots mb-8">
+                    <div></div>
+                    <div></div>
+                    <div></div>
+                </div>
+                
+                <button id="cancel-request" class="btn-secondary w-full">
+                    <i class="fas fa-times mr-2"></i>
+                    <span>Cancel Ride Request</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Country data
+        const countries = [
+            { code: '+234', name: 'Nigeria', flag: '🇳🇬', length: 10, placeholder: '8012345678' },
+            { code: '+1', name: 'USA', flag: '🇺🇸', length: 10, placeholder: '2025551234' },
+            { code: '+44', name: 'UK', flag: '🇬🇧', length: 10, placeholder: '2071838750' },
+            { code: '+233', name: 'Ghana', flag: '🇬🇭', length: 9, placeholder: '201234567' },
+            { code: '+254', name: 'Kenya', flag: '🇰🇪', length: 9, placeholder: '712345678' },
+            { code: '+27', name: 'South Africa', flag: '🇿🇦', length: 9, placeholder: '812345678' },
+            { code: '+212', name: 'Morocco', flag: '🇲🇦', length: 9, placeholder: '612345678' },
+            { code: '+256', name: 'Uganda', flag: '🇺🇬', length: 9, placeholder: '712345678' },
+        ];
+
+        // Rider data
+        const riders = [
+            { id: 1, name: 'Emmanuel', rating: 4.8, trips: 1247, distance: '0.8 km', time: '3 min', price: '₵500', vehicle: 'Keke NAPEP', color: '#00B894', initials: 'EM' },
+            { id: 2, name: 'Chinedu', rating: 4.9, trips: 892, distance: '1.2 km', time: '5 min', price: '₵650', vehicle: 'Tricycle', color: '#FD79A8', initials: 'CH' },
+            { id: 3, name: 'Musa', rating: 4.7, trips: 2105, distance: '0.5 km', time: '2 min', price: '₵400', vehicle: 'Keke', color: '#6C5CE7', initials: 'MU' },
+            { id: 4, name: 'Adeola', rating: 4.8, trips: 1567, distance: '1.5 km', time: '6 min', price: '₵750', vehicle: 'Tricycle', color: '#FF7675', initials: 'AD' },
+            { id: 5, name: 'Ibrahim', rating: 4.6, trips: 987, distance: '2.0 km', time: '8 min', price: '₵900', vehicle: 'Keke NAPEP', color: '#FDCB6E', initials: 'IB' }
+        ];
+
+        // DOM Elements
+        const screens = {
+            welcome: document.getElementById('welcome-screen'),
+            location: document.getElementById('location-screen'),
+            rides: document.getElementById('rides-screen'),
+            riderDetails: document.getElementById('rider-details-screen'),
+            waiting: document.getElementById('waiting-screen')
+        };
+
+        const countrySelect = document.getElementById('country-select');
+        const phoneInput = document.getElementById('phone-input');
+        const findRidesBtn = document.getElementById('find-rides-btn');
+        const ridesList = document.getElementById('rides-list');
+        const riderDetailsContent = document.getElementById('rider-details-content');
+        const riderWaitingInfo = document.getElementById('rider-waiting-info');
+        const userPhoneDisplay = document.getElementById('user-phone-display');
+        const noRidesElement = document.getElementById('no-rides');
+        const steps = document.querySelectorAll('.step');
+
+        let currentScreen = 'welcome';
+        let selectedRider = null;
+        let userPhoneNumber = '';
+
+        // Initialize the app
+        function initApp() {
+            populateCountries();
+            setupEventListeners();
+            updateStepIndicator(1);
+        }
+
+        // Populate country select dropdown
+        function populateCountries() {
+            countries.forEach(country => {
+                const option = document.createElement('option');
+                option.value = country.code;
+                option.textContent = `${country.flag} ${country.name} (${country.code})`;
+                option.dataset.length = country.length;
+                option.dataset.placeholder = country.placeholder;
+                countrySelect.appendChild(option);
+            });
+            
+            // Set default to Nigeria
+            countrySelect.value = '+234';
+            updatePhoneFormat();
+        }
+
+        // Update phone input format based on selected country
+        function updatePhoneFormat() {
+            const selectedOption = countrySelect.options[countrySelect.selectedIndex];
+            const length = selectedOption.dataset.length;
+            const placeholder = selectedOption.dataset.placeholder;
+            phoneInput.maxLength = length;
+            phoneInput.placeholder = placeholder;
+            phoneInput.value = '';
+            validatePhone();
+        }
+
+        // Validate phone number
+        function validatePhone() {
+            const selectedOption = countrySelect.options[countrySelect.selectedIndex];
+            const requiredLength = selectedOption.dataset.length;
+            const phoneNumber = phoneInput.value.trim();
+            const isValid = phoneNumber.length === parseInt(requiredLength) && /^\d+$/.test(phoneNumber);
+
+            if (isValid) {
+                findRidesBtn.disabled = false;
+                findRidesBtn.classList.add('cursor-pointer');
+                findRidesBtn.classList.remove('opacity-70');
+            } else {
+                findRidesBtn.disabled = true;
+                findRidesBtn.classList.remove('cursor-pointer');
+                findRidesBtn.classList.add('opacity-70');
+            }
+        }
+
+        // Switch between screens
+        function switchScreen(screenName) {
+            // Hide all screens
+            Object.values(screens).forEach(screen => {
+                screen.classList.remove('active');
+                screen.classList.remove('screen-transition');
+            });
+            
+            // Show selected screen with animation
+            screens[screenName].classList.add('active');
+            setTimeout(() => {
+                screens[screenName].classList.add('screen-transition');
+            }, 10);
+            
+            currentScreen = screenName;
+            
+            // Update step indicator based on screen
+            switch(screenName) {
+                case 'welcome':
+                    updateStepIndicator(1);
+                    break;
+                case 'location':
+                    updateStepIndicator(2);
+                    break;
+                case 'rides':
+                    updateStepIndicator(3);
+                    loadRides();
+                    break;
+                case 'riderDetails':
+                    updateStepIndicator(4);
+                    break;
+                case 'waiting':
+                    updateStepIndicator(5);
+                    break;
+            }
+        }
+
+        // Update step indicator
+        function updateStepIndicator(activeStep) {
+            steps.forEach((step, index) => {
+                step.classList.remove('active', 'completed');
+                
+                if (index + 1 < activeStep) {
+                    step.classList.add('completed');
+                } else if (index + 1 === activeStep) {
+                    step.classList.add('active');
+                }
+            });
+        }
+
+        // Load available rides
+        function loadRides() {
+            ridesList.innerHTML = '';
+            
+            if (riders.length === 0) {
+                noRidesElement.classList.remove('hidden');
+                return;
+            }
+            
+            noRidesElement.classList.add('hidden');
+            
+            riders.forEach(rider => {
+                const rideCard = document.createElement('div');
+                rideCard.className = 'ride-card bg-white rounded-xl p-4 mb-4 shadow-sm cursor-pointer hover:shadow-md';
+                rideCard.dataset.riderId = rider.id;
+                
+                rideCard.innerHTML = `
+                    <div class="flex items-center">
+                        <div class="rider-avatar mr-4" style="background: ${rider.color}">
+                            ${rider.initials}
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex items-center mb-1">
+                                <h3 class="font-bold text-gray-800 text-lg mr-2">${rider.name}</h3>
+                                <div class="flex items-center bg-yellow-50 text-yellow-700 px-2 py-1 rounded text-xs">
+                                    <i class="fas fa-star mr-1"></i>
+                                    <span>${rider.rating}</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center text-gray-600 text-sm mb-2">
+                                <i class="fas fa-motorcycle mr-2"></i>
+                                <span class="mr-4">${rider.vehicle}</span>
+                                <i class="fas fa-road mr-2"></i>
+                                <span>${rider.distance}</span>
+                            </div>
+                            <div class="flex items-center text-gray-500 text-sm">
+                                <i class="fas fa-history mr-2"></i>
+                                <span>${rider.time} away</span>
+                                <span class="mx-2">•</span>
+                                <i class="fas fa-calendar-alt mr-2"></i>
+                                <span>${rider.trips} trips</span>
+                            </div>
+                        </div>
+                        <div class="text-right ml-4">
+                            <div class="price-tag mb-2">${rider.price}</div>
+                            <button class="text-green-500 font-medium text-sm">
+                                Select <i class="fas fa-chevron-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                rideCard.addEventListener('click', () => showRiderDetails(rider.id));
+                ridesList.appendChild(rideCard);
+            });
+        }
+
+        // Show rider details
+        function showRiderDetails(riderId) {
+            const rider = riders.find(r => r.id === riderId);
+            selectedRider = rider;
+            
+            riderDetailsContent.innerHTML = `
+                <div class="bg-gradient-to-r from-green-50 to-blue-50 rounded-2xl p-6 mb-6 text-center">
+                    <div class="rider-avatar mx-auto mb-4" style="background: ${rider.color}; width: 80px; height: 80px; font-size: 2rem;">
+                        ${rider.initials}
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-1">${rider.name}</h2>
+                    <div class="flex items-center justify-center mb-4">
+                        <div class="flex items-center bg-yellow-50 text-yellow-700 px-3 py-1 rounded-full text-sm">
+                            <i class="fas fa-star mr-1"></i>
+                            <span class="font-bold">${rider.rating}</span>
+                            <span class="ml-1">(${rider.trips} trips)</span>
+                        </div>
+                    </div>
+                    <div class="price-tag inline-block">${rider.price} • ${rider.time} away</div>
+                </div>
+                
+                <div class="mb-6">
+                    <h3 class="font-bold text-gray-800 text-lg mb-4">Rider Information</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center p-3 bg-gray-50 rounded-xl">
+                            <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center mr-3">
+                                <i class="fas fa-motorcycle text-green-500"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-600">Vehicle Type</p>
+                                <p class="font-medium text-gray-800">${rider.vehicle}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center p-3 bg-gray-50 rounded-xl">
+                            <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center mr-3">
+                                <i class="fas fa-road text-blue-500"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-600">Distance from you</p>
+                                <p class="font-medium text-gray-800">${rider.distance}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center p-3 bg-gray-50 rounded-xl">
+                            <div class="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center mr-3">
+                                <i class="fas fa-history text-purple-500"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-600">Estimated arrival</p>
+                                <p class="font-medium text-gray-800">${rider.time}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-yellow-50 p-4 rounded-xl mb-6">
+                    <div class="flex items-start">
+                        <i class="fas fa-info-circle text-yellow-500 mt-1 mr-3"></i>
+                        <div>
+                            <p class="font-medium text-gray-800 mb-1">Important Note</p>
+                            <p class="text-sm text-gray-600">The rider will call you on the phone number you provided to confirm pickup location and details.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <button id="confirm-ride-btn" class="btn-primary mt-6">
+                    <i class="fas fa-check-circle mr-2"></i>
+                    <span>Confirm Ride with ${rider.name}</span>
+                </button>
+            `;
+            
+            document.getElementById('confirm-ride-btn').addEventListener('click', confirmRide);
+            switchScreen('riderDetails');
+        }
+
+        // Confirm ride with selected rider
+        function confirmRide() {
+            if (!selectedRider) return;
+            
+            // Format phone number for display
+            const countryCode = countrySelect.value;
+            const phoneNum = phoneInput.value;
+            const formattedPhone = `${countryCode} ${phoneNum.substring(0, 3)} ${phoneNum.substring(3, 6)} ${phoneNum.substring(6)}`;
+            userPhoneDisplay.textContent = formattedPhone;
+            
+            // Update waiting screen with rider info
+            riderWaitingInfo.innerHTML = `
+                <div class="flex items-center">
+                    <div class="rider-avatar mr-4" style="background: ${selectedRider.color}">
+                        ${selectedRider.initials}
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-gray-800 text-lg">${selectedRider.name}</h3>
+                        <p class="text-gray-600">${selectedRider.vehicle} • ${selectedRider.distance} away</p>
+                        <div class="flex items-center mt-1">
+                            <div class="flex items-center text-yellow-600 text-sm">
+                                <i class="fas fa-star mr-1"></i>
+                                <span>${selectedRider.rating}</span>
+                            </div>
+                            <span class="mx-2 text-gray-400">•</span>
+                            <span class="text-gray-600 text-sm">${selectedRider.trips} trips</span>
+                        </div>
+                    </div>
+                    <div class="ml-auto price-tag">${selectedRider.price}</div>
+                </div>
+            `;
+            
+            switchScreen('waiting');
+            
+            // Simulate rider calling after 5 seconds
+            setTimeout(() => {
+                alert(`Simulation: Rider ${selectedRider.name} is calling you at ${formattedPhone}. In a real app, this would trigger a phone call.`);
+            }, 5000);
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Country select and phone input
+            countrySelect.addEventListener('change', updatePhoneFormat);
+            phoneInput.addEventListener('input', validatePhone);
+            
+            // Find rides button
+            findRidesBtn.addEventListener('click', () => {
+                userPhoneNumber = countrySelect.value + phoneInput.value;
+                console.log('Phone number:', userPhoneNumber);
+                switchScreen('location');
+            });
+            
+            // Location screen buttons
+            document.getElementById('allow-location-btn').addEventListener('click', () => {
+                // In a real app, this would request geolocation permission
+                console.log('Location access requested');
+                switchScreen('rides');
+            });
+            
+            document.getElementById('not-now-btn').addEventListener('click', () => {
+                // Skip location, still go to rides
+                switchScreen('rides');
+            });
+            
+            // Back buttons
+            document.getElementById('back-to-location').addEventListener('click', () => switchScreen('location'));
+            document.getElementById('back-to-rides').addEventListener('click', () => switchScreen('rides'));
+            
+            // Refresh rides button
+            document.getElementById('refresh-rides').addEventListener('click', loadRides);
+            
+            // Cancel request button
+            document.getElementById('cancel-request').addEventListener('click', () => {
+                if (confirm('Are you sure you want to cancel this ride request?')) {
+                    switchScreen('rides');
+                }
+            });
+        }
+
+        // Initialize the app when page loads
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
